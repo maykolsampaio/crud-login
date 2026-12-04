@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Editar usuario | Portal Fitness{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card wide">
+        <h1>Editar dados</h1>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            <label>Nome completo<input type="text" name="nome" value="{{ user.nome }}" required></label>
+            <label>E-mail<input type="email" name="email" value="{{ user.email }}" required></label>
+            {% if current_user.funcao == 'admin' %}
+            <label>Funcao
+                <select name="funcao">
+                    <option value="comum" {% if user.funcao == 'comum' %}selected{% endif %}>Comum</option>
+                    <option value="admin" {% if user.funcao == 'admin' %}selected{% endif %}>Administrador</option>
+                </select>
+            </label>
+            {% endif %}
+            <label>Nova senha (opcional)
+                <span class="password-wrap"><input id="senha" type="password" name="senha"><button type="button" class="password-toggle" data-target="senha">Mostrar</button></span>
+            </label>
+            <div class="form-row">
+                <label>Idade<input type="number" name="idade" min="1" max="120" value="{{ user.idade }}"></label>
+                <label>Peso (kg)<input type="number" name="peso" step="0.1" min="1" value="{{ user.peso }}"></label>
+                <label>Altura (m)<input type="number" name="altura" step="0.01" min="0.5" value="{{ user.altura }}"></label>
+            </div>
+            <label>Sexo
+                <select name="sexo"><option value="">Selecione</option><option value="masculino" {% if user.sexo == 'masculino' %}selected{% endif %}>Masculino</option><option value="feminino" {% if user.sexo == 'feminino' %}selected{% endif %}>Feminino</option></select>
+            </label>
+            <label>Nova foto<input type="file" name="foto" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+            <button class="button primary" type="submit">Salvar alteracoes</button>
+        </form>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/password.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Resultado do IMC | Portal Fitness{% endblock %}
+{% block content %}
+<section class="result-layout">
+    <div class="card imc-card">
+        <span class="eyebrow">RESULTADO DO IMC</span>
+        <h1>{{ imc }}</h1>
+        <span class="badge {{ badge }}">{{ category }}</span>
+        <div class="imc-ruler" aria-label="Faixa de peso atual: {{ category }}">
+            <div class="imc-scale">
+                <span class="scale-info" style="width: {{ scale_positions.low }}%;"></span>
+                <span class="scale-normal" style="width: {{ scale_positions.normal - scale_positions.low }}%;"></span>
+                <span class="scale-warning" style="width: {{ scale_positions.high - scale_positions.normal }}%;"></span>
+                <span class="scale-obesity" style="width: {{ 100 - scale_positions.high }}%;"></span>
+                <span class="ruler-marker" style="left: {{ marker_position }}%;" title="{{ peso }} kg - {{ category }}">
+                    <span class="marker-dot"></span>
+                </span>
+            </div>
+            <div class="ruler-labels">
+                <span class="boundary" style="left: {{ scale_positions.low }}%;">{{ scale_boundaries.low }}kg</span>
+                <span class="boundary" style="left: {{ scale_positions.normal }}%;">{{ scale_boundaries.normal }}kg</span>
+                <span class="boundary" style="left: {{ scale_positions.high }}%;">{{ scale_boundaries.high }}kg</span>
+            </div>
+            <div class="ruler-categories">
+                <span style="width: {{ scale_positions.low }}%;">Magreza</span>
+                <span style="width: {{ scale_positions.normal - scale_positions.low }}%;">Normal</span>
+                <span style="width: {{ scale_positions.high - scale_positions.normal }}%;">Sobrepeso</span>
+                <span style="width: {{ 100 - scale_positions.high }}%;">Obesidade</span>
+            </div>
+        </div>
+        <div class="result-grid">
+            <div><span>Peso ideal estimado</span><strong>{{ ideal_weight }} kg</strong></div>
+            <div><span>Porcentagem corporal - Deurenberg</span><strong>{{ fat }}%</strong></div>
+            <div><span>Faixa de gordura</span><strong>{{ fat_category }}</strong></div>
+            <div><span>Dados informados</span><strong>{{ peso }} kg / {{ altura }} m</strong></div>
+        </div>
+        <p class="recommendation">{{ recommendation }}</p>
+        <a class="button primary" href="{{ url_for('index') }}#calculadoras">Novo calculo</a>
+    </div>
+</section>
+{% endblock %}

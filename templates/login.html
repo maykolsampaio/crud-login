@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Entrar | Portal Fitness{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card">
+        <h1>Bem-vindo de volta</h1>
+        <p>Acesse seu perfil e acompanhe seus dados de saude.</p>
+        <form method="post" class="form-grid">
+            <label>E-mail
+                <input type="email" name="email" value="{{ email_value }}" autocomplete="email" required>
+            </label>
+            <label>Senha
+                <span class="password-wrap">
+                    <input id="senha" type="password" name="senha" autocomplete="current-password" required>
+                    <button type="button" class="password-toggle" data-target="senha" aria-label="Mostrar senha">Mostrar</button>
+                </span>
+            </label>
+            <small id="caps-warning" class="warning-text" hidden>Caps Lock esta ativado.</small>
+            <button class="button primary" type="submit">Entrar</button>
+        </form>
+        <p class="auth-link">Ainda nao tem conta? <a href="{{ url_for('register') }}">Cadastre-se</a></p>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/password.js') }}"></script>
+{% endblock %}

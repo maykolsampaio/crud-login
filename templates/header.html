@@ -1,0 +1,22 @@
+<header class="site-header">
+    <nav class="navbar container" aria-label="Navegacao principal">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">PF</span>
+            <span>Portal Fitness</span>
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Inicio</a>
+            <a href="{{ url_for('about') }}">Sobre</a>
+            {% if current_user and not current_user.excluido %}
+                <a href="{{ url_for('profile') }}">Perfil</a>
+                {% if current_user.funcao == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">Administracao</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Sair</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Entrar</a>
+                <a class="nav-button" href="{{ url_for('register') }}">Criar conta</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

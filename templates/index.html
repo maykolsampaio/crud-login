@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Portal Fitness{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">SAUDE E QUALIDADE DE VIDA</span>
+        <h1>Seu progresso começa por uma boa informacao.</h1>
+        <p>Calcule seu IMC e estime sua porcentagem corporal pelo metodo de Deurenberg em um unico portal seguro.</p>
+        <a class="button primary" href="#calculadoras">Comecar agora</a>
+    </div>
+    <div class="hero-card">
+        <strong>Bem-estar</strong>
+        <span>Movimente-se todos os dias</span>
+    </div>
+</section>
+
+<section id="calculadoras" class="cards-grid single-calculator">
+    <article class="card">
+        <h2>Calculadora de IMC e gordura corporal</h2>
+        <p class="card-description">O calculo da gordura corporal usa idade e sexo conforme a formula de Deurenberg.</p>
+        <form id="imc-form" class="form-grid">
+            <label>Peso (kg)<input type="number" name="peso" step="0.1" min="1" required></label>
+            <label>Altura (m)<input type="number" name="altura" step="0.01" min="0.5" required></label>
+            <label>Idade<input type="number" name="idade" min="1" max="120" value="25" required></label>
+            <label>Sexo
+                <select name="sexo">
+                    <option value="masculino">Masculino</option>
+                    <option value="feminino">Feminino</option>
+                </select>
+            </label>
+            <button class="button primary" type="submit">Calcular resultados</button>
+        </form>
+    </article>
+</section>
+
+<script>
+document.getElementById("imc-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    window.location.href = "/imc/" + encodeURIComponent(data.get("peso")) + "/" +
+        encodeURIComponent(data.get("altura")) + "?idade=" + encodeURIComponent(data.get("idade")) +
+        "&sexo=" + encodeURIComponent(data.get("sexo"));
+});
+</script>
+{% endblock %}

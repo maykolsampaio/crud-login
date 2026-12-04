@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Criar usuario | Administracao{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card wide">
+        <h1>Criar usuario</h1>
+        <p>Cadastre uma nova conta pelo painel administrativo.</p>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            <label>Nome completo<input type="text" name="nome" required></label>
+            <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+            <label>Funcao
+                <select name="funcao">
+                    <option value="comum">Usuario comum</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </label>
+            <div class="flash success">A conta sera criada com a senha padrao <strong>123456</strong>. O usuario podera altera-la em seu perfil.</div>
+            <div class="form-row">
+                <label>Idade<input type="number" name="idade" min="1" max="120" value=""></label>
+                <label>Peso (kg)<input type="number" name="peso" step="0.1" min="1" value=""></label>
+                <label>Altura (m)<input type="number" name="altura" step="0.01" min="0.5" value=""></label>
+            </div>
+            <label>Sexo
+                <select name="sexo"><option value="">Selecione</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option></select>
+            </label>
+            <label>Foto de perfil<input type="file" name="foto" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+            <div class="actions">
+                <button class="button primary" type="submit">Criar usuario</button>
+                <a class="button secondary" href="{{ url_for('admin_dashboard') }}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

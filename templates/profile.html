@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Meu perfil | Portal Fitness{% endblock %}
+{% block content %}
+<section class="profile-layout">
+    <aside class="profile-card card">
+        <img class="avatar" src="{{ url_for('static', filename=user.foto_perfil.replace('static/', '')) }}" alt="Foto de {{ user.nome }}">
+        <h1>{{ user.nome }}</h1>
+        <p>{{ user.email }}</p>
+        <span class="badge {{ 'admin' if user.funcao == 'admin' else '' }}">{{ user.funcao|title }}</span>
+    </aside>
+    <div class="card">
+        <h2>Dados pessoais</h2>
+        <dl class="details-grid">
+            <div><dt>Idade</dt><dd>{{ user.idade or '-' }} anos</dd></div>
+            <div><dt>Peso</dt><dd>{{ user.peso or '-' }} kg</dd></div>
+            <div><dt>Altura</dt><dd>{{ user.altura or '-' }} m</dd></div>
+            <div><dt>Sexo</dt><dd>{{ (user.sexo or '-')|title }}</dd></div>
+            <div><dt>Cadastro</dt><dd>{{ user.data_cadastro }}</dd></div>
+            <div><dt>Status</dt><dd>{{ 'Ativa' if not user.excluido else 'Excluida' }}</dd></div>
+        </dl>
+        <div class="actions">
+            <a class="button primary" href="{{ url_for('editar_usuario') }}">Editar perfil</a>
+            <form method="post" action="{{ url_for('excluir_usuario') }}" onsubmit="return confirm('Deseja desativar sua conta?');">
+                <button class="button danger" type="submit">Desativar conta</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

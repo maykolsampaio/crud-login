@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Redefinir senha | Administracao{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card">
+        <h1>Redefinir senha</h1>
+        <p>Defina uma nova senha para <strong>{{ user.nome }}</strong>.</p>
+        <form method="post" class="form-grid">
+            <label>Nova senha
+                <span class="password-wrap"><input id="senha" type="password" name="senha" required><button type="button" class="password-toggle" data-target="senha">Mostrar</button></span>
+            </label>
+            <label>Confirmar nova senha
+                <span class="password-wrap"><input id="confirmar_senha" type="password" name="confirmar_senha" required><button type="button" class="password-toggle" data-target="confirmar_senha">Mostrar</button></span>
+            </label>
+            <small id="caps-warning" class="warning-text" hidden>Caps Lock esta ativado.</small>
+            <div class="actions">
+                <button class="button primary" type="submit">Salvar nova senha</button>
+                <a class="button secondary" href="{{ url_for('admin_dashboard') }}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/password.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Administracao | Portal Fitness{% endblock %}
+{% block content %}
+<section class="page-header">
+    <span class="eyebrow">PAINEL ADMINISTRATIVO</span>
+    <h1>Gerenciamento de usuarios</h1>
+    <a class="button primary" href="{{ url_for('admin_criar_usuario') }}">Criar usuario</a>
+</section>
+<section class="stats-grid">
+    <article class="stat"><strong>{{ stats.total }}</strong><span>Total</span></article>
+    <article class="stat"><strong>{{ stats.ativos }}</strong><span>Ativos</span></article>
+    <article class="stat"><strong>{{ stats.excluidos }}</strong><span>Excluidos</span></article>
+    <article class="stat"><strong>{{ stats.admins }}</strong><span>Administradores</span></article>
+</section>
+<section class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Funcao</th><th>Status</th><th>Acoes</th></tr></thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td><td>{{ user.nome }}</td><td>{{ user.email }}</td>
+                    <td>{{ user.funcao|title }}</td>
+                    <td><span class="status {{ 'active' if not user.excluido else 'deleted' }}">{{ 'Ativa' if not user.excluido else 'Excluida' }}</span></td>
+                    <td class="table-actions">
+                        {% if not user.excluido %}
+                        <a class="button small" href="{{ url_for('editar_usuario', user_id=user.id) }}">Editar</a>
+                        <a class="button small secondary" href="{{ url_for('admin_redefinir_senha', user_id=user.id) }}">Redefinir senha</a>
+                        <form method="post" action="{{ url_for('excluir_usuario', user_id=user.id) }}" onsubmit="return confirm('Excluir esta conta?');"><button class="button small danger" type="submit">Excluir</button></form>
+                        {% else %}
+                        <form method="post" action="{{ url_for('reativar_usuario', user_id=user.id) }}"><button class="button small" type="submit">Reativar</button></form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">Nenhum usuario cadastrado.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
