@@ -1,13 +1,8 @@
-import json
-import math
 import os
 import secrets
-from datetime import datetime
-from functools import wraps
 
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.utils import secure_filename
 
 try:
     from dotenv import load_dotenv
@@ -16,173 +11,21 @@ try:
 except ImportError:
     pass
 
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
-DATABASE_FILE = os.path.join(DATA_DIR, "database.json")
+from auth import admin_required, login_required
+from database import (
+    create_user,
+    ensure_database,
+    get_user_by_email,
+    get_user_by_id,
+    parse_profile_measurements,
+    read_users,
+    save_user_photo,
+    write_users,
+)
+from fitness import body_fat_category, imc_category
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
-
-os.makedirs(DATA_DIR, exist_ok=True)
-os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-def read_users():
-    if not os.path.exists(DATABASE_FILE):
-        return []
-    with open(DATABASE_FILE, "r", encoding="utf-8") as database:
-        data = json.load(database)
-        return data if isinstance(data, list) else []
-
-
-def write_users(users):
-    with open(DATABASE_FILE, "w", encoding="utf-8") as database:
-        json.dump(users, database, ensure_ascii=False, indent=4)
-
-
-def ensure_database():
-    if not os.path.exists(DATABASE_FILE):
-        write_users([])
-    users = read_users()
-    if not users:
-        users.append({
-            "id": 1,
-            "nome": "Administrador",
-            "email": os.getenv("ADMIN_EMAIL", "admin@portalfitness.com"),
-            "senha_hash": generate_password_hash(
-                os.getenv("ADMIN_PASSWORD", "admin123"),
-                method="pbkdf2:sha256",
-            ),
-            "foto_perfil": "static/images/default_avatar.png",
-            "data_cadastro": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "funcao": "admin",
-            "excluido": False,
-            "idade": 30,
-            "peso": 75,
-            "altura": 1.75,
-            "sexo": "masculino",
-        })
-        write_users(users)
-
-
-def get_user_by_id(user_id):
-    return next((user for user in read_users() if user["id"] == user_id), None)
-
-
-def get_user_by_email(email):
-    normalized = email.strip().lower()
-    return next(
-        (user for user in read_users() if user["email"].strip().lower() == normalized),
-        None,
-    )
-
-
-def next_user_id(users):
-    """Assume que o ultimo usuario da lista tem o maior ID."""
-    if users:
-        return users[-1]["id"] + 1
-    return 1
-
-
-def save_user_photo(photo_file, user_id):
-    if not photo_file or not photo_file.filename:
-        return None
-
-    filename = f"usuario_{user_id}_{secure_filename(photo_file.filename)}"
-    photo_file.save(os.path.join(UPLOAD_DIR, filename))
-    return f"static/uploads/{filename}"
-
-
-def create_user(users, name, email, password, role, age, weight, height, sex, photo_file):
-    user_id = next_user_id(users)
-    photo = save_user_photo(photo_file, user_id) or "static/images/default_avatar.png"
-    users.append({
-        "id": user_id,
-        "nome": name,
-        "email": email,
-        "senha_hash": generate_password_hash(password, method="pbkdf2:sha256"),
-        "foto_perfil": photo,
-        "data_cadastro": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "funcao": role,
-        "excluido": False,
-        "idade": age,
-        "peso": weight,
-        "altura": height,
-        "sexo": sex,
-    })
-    write_users(users)
-
-
-def parse_profile_measurements(form, age_default=None, weight_default=None, height_default=None):
-    age_value = form.get("idade", "").strip()
-    weight_value = form.get("peso", "").strip()
-    height_value = form.get("altura", "").strip()
-
-    try:
-        age = int(age_value) if age_value else age_default
-        weight = float(weight_value) if weight_value else weight_default
-        height = float(height_value) if height_value else height_default
-    except ValueError as error:
-        raise ValueError("Idade, peso e altura devem conter valores validos.") from error
-
-    if age is not None and not 1 <= age <= 120:
-        raise ValueError("A idade deve estar entre 1 e 120 anos.")
-    if weight is not None and (not math.isfinite(weight) or weight < 1):
-        raise ValueError("O peso deve ser de pelo menos 1 kg.")
-    if height is not None and (not math.isfinite(height) or height < 0.5):
-        raise ValueError("A altura deve ser de pelo menos 0,5 m.")
-
-    return age, weight, height
-
-
-def login_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        user_id = session.get("user_id")
-        user = get_user_by_id(user_id) if user_id is not None else None
-        if user is None or user.get("excluido", False):
-            return render_template(
-                "error.html",
-                code=401,
-                title="Acesso restrito",
-                message="Voce precisa fazer login para acessar esta pagina.",
-            ), 401
-        return view(*args, **kwargs)
-
-    return wrapped
-
-
-def admin_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if not session.get("user_id"):
-            return render_template(
-                "error.html",
-                code=401,
-                title="Nao autorizado",
-                message="Voce precisa fazer login para acessar esta pagina.",
-            ), 401
-        if session.get("funcao") != "admin":
-            return render_template(
-                "error.html",
-                code=403,
-                title="Acesso negado",
-                message="Sua conta nao possui permissao de administrador.",
-            ), 403
-        user = get_user_by_id(session["user_id"])
-        if user is None or user.get("excluido", False):
-            session.clear()
-            return render_template(
-                "error.html",
-                code=401,
-                title="Nao autorizado",
-                message="Sua conta nao esta ativa.",
-            ), 401
-        return view(*args, **kwargs)
-
-    return wrapped
-
 
 ensure_database()
 
@@ -446,32 +289,6 @@ def reativar_usuario(user_id):
             flash("Conta reativada.", "success")
             return redirect(url_for("admin_dashboard"))
     abort(404)
-
-
-def body_fat_category(imc, age, sex):
-    fat = (1.20 * imc) + (0.23 * age) - (10.8 * (1 if sex == "masculino" else 0)) - 5.4
-    if sex == "masculino":
-        limits = [(6, "Essencial"), (13, "Atletico"), (17, "Fitness"),
-                  (25, "Aceitavel"), (float("inf"), "Obesidade")]
-    else:
-        limits = [(14, "Essencial"), (20, "Atletico"), (24, "Fitness"),
-                  (32, "Aceitavel"), (float("inf"), "Obesidade")]
-    category = "Obesidade"
-    for limit, label in limits:
-        if fat < limit:
-            category = label
-            break
-    return round(fat, 1), category
-
-
-def imc_category(imc):
-    if imc < 18.5:
-        return "Magreza", "info"
-    if imc < 25:
-        return "Normal", "success"
-    if imc < 30:
-        return "Sobrepeso", "warning"
-    return "Obesidade", "danger"
 
 
 @app.route("/imc/<peso>/<altura>")
