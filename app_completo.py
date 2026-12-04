@@ -9,6 +9,8 @@ from flask import Flask, abort, flash, redirect, render_template, request, sessi
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
+from database import format_br_datetime, format_br_decimal, parse_br_decimal
+
 try:
     from dotenv import load_dotenv
 
@@ -45,6 +47,20 @@ def ensure_database():
     if not os.path.exists(DATABASE_FILE):
         write_users([])
     users = read_users()
+    changed = False
+    for user in users:
+        data_cadastro = user.get("data_cadastro")
+        if data_cadastro:
+            try:
+                date_value = datetime.strptime(str(data_cadastro), "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            formatted = date_value.strftime("%d/%m/%Y %H:%M:%S")
+            if data_cadastro != formatted:
+                user["data_cadastro"] = formatted
+                changed = True
+    if changed:
+        write_users(users)
     if not users:
         users.append({
             "id": 1,
@@ -55,7 +71,7 @@ def ensure_database():
                 method="pbkdf2:sha256",
             ),
             "foto_perfil": "static/images/default_avatar.png",
-            "data_cadastro": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "data_cadastro": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
             "funcao": "admin",
             "excluido": False,
             "idade": 30,
@@ -103,7 +119,7 @@ def create_user(users, name, email, password, role, age, weight, height, sex, ph
         "email": email,
         "senha_hash": generate_password_hash(password, method="pbkdf2:sha256"),
         "foto_perfil": photo,
-        "data_cadastro": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "data_cadastro": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
         "funcao": role,
         "excluido": False,
         "idade": age,
@@ -121,8 +137,8 @@ def parse_profile_measurements(form, age_default=None, weight_default=None, heig
 
     try:
         age = int(age_value) if age_value else age_default
-        weight = float(weight_value) if weight_value else weight_default
-        height = float(height_value) if height_value else height_default
+        weight = parse_br_decimal(weight_value) if weight_value else weight_default
+        height = parse_br_decimal(height_value) if height_value else height_default
     except ValueError as error:
         raise ValueError("Idade, peso e altura devem conter valores validos.") from error
 
@@ -185,6 +201,16 @@ def admin_required(view):
 
 
 ensure_database()
+
+
+@app.template_filter("br_decimal")
+def br_decimal_filter(value, decimals=None):
+    return format_br_decimal(value, decimals)
+
+
+@app.template_filter("br_datetime")
+def br_datetime_filter(value):
+    return format_br_datetime(value)
 
 
 @app.context_processor
@@ -477,8 +503,8 @@ def imc_category(imc):
 @app.route("/imc/<peso>/<altura>")
 def imc_result(peso, altura):
     try:
-        peso = float(peso)
-        altura = float(altura)
+        peso = parse_br_decimal(peso)
+        altura = parse_br_decimal(altura)
         age = int(request.args.get("idade", 25))
     except (TypeError, ValueError):
         abort(400)

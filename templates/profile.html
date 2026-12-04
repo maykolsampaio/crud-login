@@ -12,10 +12,10 @@
         <h2>Dados pessoais</h2>
         <dl class="details-grid">
             <div><dt>Idade</dt><dd>{{ user.idade or '-' }} anos</dd></div>
-            <div><dt>Peso</dt><dd>{{ user.peso or '-' }} kg</dd></div>
-            <div><dt>Altura</dt><dd>{{ user.altura or '-' }} m</dd></div>
+            <div><dt>Peso</dt><dd>{{ user.peso|br_decimal(1) }} kg</dd></div>
+            <div><dt>Altura</dt><dd>{{ user.altura|br_decimal(2) }} m</dd></div>
             <div><dt>Sexo</dt><dd>{{ (user.sexo or '-')|title }}</dd></div>
-            <div><dt>Cadastro</dt><dd>{{ user.data_cadastro }}</dd></div>
+            <div><dt>Cadastro</dt><dd>{{ user.data_cadastro|br_datetime }}</dd></div>
             <div><dt>Status</dt><dd>{{ 'Ativa' if not user.excluido else 'Excluida' }}</dd></div>
         </dl>
         <div class="actions">

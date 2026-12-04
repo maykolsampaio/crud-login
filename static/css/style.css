@@ -83,6 +83,24 @@ table { width:100%; border-collapse:collapse; }
 th, td { padding:14px; border-bottom:1px solid var(--border); text-align:left; }
 th { color:var(--muted); font-size:12px; text-transform:uppercase; }
 .table-actions { margin:0; }
+.admin-users-table { min-width:1040px; table-layout:fixed; }
+.admin-users-table .column-id { width:6%; }
+.admin-users-table .column-name { width:14%; }
+.admin-users-table .column-email { width:20%; }
+.admin-users-table .column-date { width:15%; }
+.admin-users-table .column-role { width:10%; }
+.admin-users-table .column-status { width:9%; }
+.admin-users-table .column-actions { width:26%; }
+.admin-users-table th, .admin-users-table td { vertical-align:middle; }
+.admin-users-table th:nth-child(1), .admin-users-table td:nth-child(1),
+.admin-users-table th:nth-child(4), .admin-users-table td:nth-child(4),
+.admin-users-table th:nth-child(5), .admin-users-table td:nth-child(5),
+.admin-users-table th:nth-child(6), .admin-users-table td:nth-child(6),
+.admin-users-table th:last-child { text-align:center; }
+.admin-users-table td:nth-child(3), .admin-users-table td:nth-child(4) { overflow-wrap:anywhere; }
+.admin-users-table .table-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.admin-users-table .table-actions form { margin:0; }
+.admin-users-table .button.small { min-height:32px; white-space:nowrap; }
 .status { padding:5px 8px; border-radius:999px; font-size:12px; }
 .status.active { background:#dff3e9; color:#175b48; }
 .status.deleted { background:#fde4e4; color:#8c2e35; }

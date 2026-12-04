@@ -15,9 +15,12 @@ from auth import admin_required, login_required
 from database import (
     create_user,
     ensure_database,
+    format_br_datetime,
+    format_br_decimal,
     get_user_by_email,
     get_user_by_id,
     parse_profile_measurements,
+    parse_br_decimal,
     read_users,
     save_user_photo,
     write_users,
@@ -28,6 +31,16 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
 ensure_database()
+
+
+@app.template_filter("br_decimal")
+def br_decimal_filter(value, decimals=None):
+    return format_br_decimal(value, decimals)
+
+
+@app.template_filter("br_datetime")
+def br_datetime_filter(value):
+    return format_br_datetime(value)
 
 
 @app.context_processor
@@ -294,8 +307,8 @@ def reativar_usuario(user_id):
 @app.route("/imc/<peso>/<altura>")
 def imc_result(peso, altura):
     try:
-        peso = float(peso)
-        altura = float(altura)
+        peso = parse_br_decimal(peso)
+        altura = parse_br_decimal(altura)
         age = int(request.args.get("idade", 25))
     except (TypeError, ValueError):
         abort(400)

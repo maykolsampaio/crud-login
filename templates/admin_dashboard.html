@@ -14,17 +14,26 @@
 </section>
 <section class="table-card">
     <div class="table-wrap">
-        <table>
-            <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Funcao</th><th>Status</th><th>Acoes</th></tr></thead>
+        <table class="admin-users-table">
+            <colgroup>
+                <col class="column-id">
+                <col class="column-name">
+                <col class="column-email">
+                <col class="column-date">
+                <col class="column-role">
+                <col class="column-status">
+                <col class="column-actions">
+            </colgroup>
+            <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Cadastro</th><th>Funcao</th><th>Status</th><th>Acoes</th></tr></thead>
             <tbody>
             {% for user in users %}
                 <tr>
-                    <td>{{ user.id }}</td><td>{{ user.nome }}</td><td>{{ user.email }}</td>
+                    <td>{{ user.id }}</td><td>{{ user.nome }}</td><td>{{ user.email }}</td><td>{{ user.data_cadastro|br_datetime }}</td>
                     <td>{{ user.funcao|title }}</td>
                     <td><span class="status {{ 'active' if not user.excluido else 'deleted' }}">{{ 'Ativa' if not user.excluido else 'Excluida' }}</span></td>
                     <td class="table-actions">
                         {% if not user.excluido %}
-                        <a class="button small" href="{{ url_for('editar_usuario', user_id=user.id) }}">Editar</a>
+                        <a class="button small primary" href="{{ url_for('editar_usuario', user_id=user.id) }}">Editar</a>
                         <a class="button small secondary" href="{{ url_for('admin_redefinir_senha', user_id=user.id) }}">Redefinir senha</a>
                         <form method="post" action="{{ url_for('excluir_usuario', user_id=user.id) }}" onsubmit="return confirm('Excluir esta conta?');"><button class="button small danger" type="submit">Excluir</button></form>
                         {% else %}
@@ -33,7 +42,7 @@
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="6">Nenhum usuario cadastrado.</td></tr>
+                <tr><td colspan="7">Nenhum usuario cadastrado.</td></tr>
             {% endfor %}
             </tbody>
         </table>

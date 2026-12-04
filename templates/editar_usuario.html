@@ -20,8 +20,8 @@
             </label>
             <div class="form-row">
                 <label>Idade<input type="number" name="idade" min="1" max="120" value="{{ user.idade }}"></label>
-                <label>Peso (kg)<input type="number" name="peso" step="0.1" min="1" value="{{ user.peso }}"></label>
-                <label>Altura (m)<input type="number" name="altura" step="0.01" min="0.5" value="{{ user.altura }}"></label>
+                <label>Peso (kg)<input type="text" inputmode="decimal" name="peso" value="{{ user.peso|br_decimal(1) }}"></label>
+                <label>Altura (m)<input type="text" inputmode="decimal" name="altura" value="{{ user.altura|br_decimal(2) }}"></label>
             </div>
             <label>Sexo
                 <select name="sexo"><option value="">Selecione</option><option value="masculino" {% if user.sexo == 'masculino' %}selected{% endif %}>Masculino</option><option value="feminino" {% if user.sexo == 'feminino' %}selected{% endif %}>Feminino</option></select>

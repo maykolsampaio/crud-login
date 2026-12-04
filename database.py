@@ -29,10 +29,62 @@ def write_users(users):
         json.dump(users, database, ensure_ascii=False, indent=4)
 
 
+def parse_br_decimal(value):
+    text = str(value).strip().replace("\u00a0", "")
+    if not text:
+        raise ValueError
+    if "," in text and "." in text:
+        text = text.replace(".", "").replace(",", ".")
+    else:
+        text = text.replace(",", ".")
+    return float(text)
+
+
+def format_br_decimal(value, decimals=None):
+    if value is None:
+        return "-"
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if decimals is None:
+        text = f"{number:.15f}".rstrip("0").rstrip(".")
+    else:
+        text = f"{number:.{decimals}f}"
+    return text.replace(".", ",")
+
+
+def format_br_datetime(value):
+    if not value:
+        return "-"
+    try:
+        date_value = datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        try:
+            date_value = datetime.strptime(str(value), "%d/%m/%Y %H:%M:%S")
+        except ValueError:
+            return str(value)
+    return date_value.strftime("%d/%m/%Y %H:%M")
+
+
 def ensure_database():
     if not os.path.exists(DATABASE_FILE):
         write_users([])
     users = read_users()
+    changed = False
+    for user in users:
+        data_cadastro = user.get("data_cadastro")
+        if data_cadastro:
+            try:
+                date_value = datetime.strptime(str(data_cadastro), "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            formatted = date_value.strftime("%d/%m/%Y %H:%M:%S")
+            if data_cadastro != formatted:
+                user["data_cadastro"] = formatted
+                changed = True
+    if changed:
+        write_users(users)
     if not users:
         users.append({
             "id": 1,
@@ -43,7 +95,7 @@ def ensure_database():
                 method="pbkdf2:sha256",
             ),
             "foto_perfil": "static/images/default_avatar.png",
-            "data_cadastro": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "data_cadastro": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
             "funcao": "admin",
             "excluido": False,
             "idade": 30,
@@ -91,7 +143,7 @@ def create_user(users, name, email, password, role, age, weight, height, sex, ph
         "email": email,
         "senha_hash": generate_password_hash(password, method="pbkdf2:sha256"),
         "foto_perfil": photo,
-        "data_cadastro": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "data_cadastro": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
         "funcao": role,
         "excluido": False,
         "idade": age,
@@ -109,8 +161,8 @@ def parse_profile_measurements(form, age_default=None, weight_default=None, heig
 
     try:
         age = int(age_value) if age_value else age_default
-        weight = float(weight_value) if weight_value else weight_default
-        height = float(height_value) if height_value else height_default
+        weight = parse_br_decimal(weight_value) if weight_value else weight_default
+        height = parse_br_decimal(height_value) if height_value else height_default
     except ValueError as error:
         raise ValueError("Idade, peso e altura devem conter valores validos.") from error
 
